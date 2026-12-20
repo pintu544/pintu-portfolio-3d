@@ -88,3 +88,16 @@ footer{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;paddin
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none}
 }
+
+body[data-flood="teal"]{--yellow:#2dd4bf}
+body[data-flood="red"]{--yellow:#ff5a3c}
+.flood-switch{display:flex;gap:.6rem;margin-top:1.4rem}
+.flood-switch button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform .3s var(--ease)}
+.flood-switch button:hover{transform:scale(1.18)}
+.flood-switch button[aria-pressed="true"]{border-color:var(--paper);transform:scale(1.12)}
+.flood-switch [data-flood="yellow"]{background:#f5c518}.flood-switch [data-flood="teal"]{background:#1f9d92}.flood-switch [data-flood="red"]{background:#e5412d}
+.slabs{position:absolute;right:clamp(1rem,6vw,6rem);top:22%;display:flex;flex-direction:column;gap:.55rem;pointer-events:none}
+.slabs span{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.78rem;letter-spacing:.14em;border:1.5px solid rgba(242,239,230,.55);border-radius:10px;padding:.45rem .9rem;background:rgba(14,14,12,.45);backdrop-filter:blur(4px);animation:floaty 4.5s ease-in-out infinite}
+.slabs span:nth-child(2){margin-left:2.2rem;animation-delay:.7s}.slabs span:nth-child(3){margin-left:.8rem;animation-delay:1.4s}.slabs span:nth-child(4){margin-left:3rem;animation-delay:2.1s;color:var(--yellow);border-color:var(--yellow)}
+@keyframes floaty{50%{transform:translateY(-9px) rotate(-1deg)}}
+@media(max-width:900px){.slabs{display:none}}

@@ -53,6 +53,19 @@ if (!reduced && matchMedia("(pointer:fine)").matches) {
   });
 }
 
+// Colour flood switcher (Jopolo flavour-switch energy, portfolio edition)
+const FLOODS={yellow:0xf5c518,teal:0x2dd4bf,red:0xff5a3c};
+let floodColor=FLOODS.yellow, coreRef=null, ringRef=null;
+document.querySelectorAll(".flood-switch button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.body.dataset.flood=btn.dataset.flood;
+    floodColor=FLOODS[btn.dataset.flood];
+    document.querySelectorAll(".flood-switch button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+    if(coreRef)coreRef.material.color.setHex(floodColor);
+    if(ringRef)ringRef.material.color.setHex(floodColor);
+  });
+});
+
 // Three.js agent graph hero
 async function initScene() {
   const canvas = document.getElementById("scene");
@@ -74,7 +87,7 @@ async function initScene() {
     new THREE.IcosahedronGeometry(1.55, 1),
     new THREE.MeshBasicMaterial({ color: 0xf5c518, wireframe: true, transparent: true, opacity: .85 })
   );
-  group.add(core);
+  group.add(core); coreRef=core; core.material.color.setHex(floodColor);
   const inner = new THREE.Mesh(
     new THREE.IcosahedronGeometry(.85, 0),
     new THREE.MeshBasicMaterial({ color: 0xe5412d, wireframe: true, transparent: true, opacity: .9 })
@@ -105,7 +118,7 @@ async function initScene() {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .012, 8, 140),
       new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o }));
     ring.rotation.x = Math.PI / 2.4 + i * .5; ring.rotation.y = i * .8;
-    rings.push(ring); group.add(ring);
+    rings.push(ring); group.add(ring); if(i===0){ringRef=ring; ring.material.color.setHex(floodColor);}
   });
 
   let mx = 0, my = 0, tx = 0, ty = 0, dragging = false, px = 0, py = 0, vx = .0022, vy = .0012, scrollP = 0;
