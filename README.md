@@ -1,6 +1,6 @@
 # Pintu Kumar — 3D Animated Portfolio
 
-Live: https://pintu-portfolio-3d.vercel.app
+Live: https://pintukr.cv (also https://pintu-portfolio-3d.vercel.app)
 
 Full-stack developer portfolio with a live Three.js agent-graph hero: drag to spin, cursor parallax, scroll-reactive scale, giant type, colour-flood sections, 3D-tilt project cards.
 
