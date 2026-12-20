@@ -122,3 +122,20 @@ html:not(.js) .reveal{opacity:1;transform:none}
 ::view-transition-new(root){animation:flood-in .65s var(--ease)}
 @keyframes flood-in{from{clip-path:circle(0 at var(--fx,50%) var(--fy,50%))}to{clip-path:circle(150% at var(--fx,50%) var(--fy,50%))}}
 @media(max-width:760px){.stats{margin-top:2.2rem}.hero{padding-top:6rem}}
+
+/* Research pass: recruiter skim + case studies + FAQ */
+.role-line{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(.85rem,2vw,1.05rem);letter-spacing:.04em;color:var(--yellow);margin-bottom:.8rem}
+.proof-strip{margin-top:1.4rem;font-size:.98rem;opacity:.92}.proof-strip span{font-weight:700;color:var(--yellow)}.proof-strip a{font-weight:700;text-underline-offset:4px}
+.card .case{font-size:.92rem;border-left:3px solid var(--accent,var(--yellow));padding-left:.8rem;margin-top:.9rem;opacity:.95}.card .case b{color:var(--accent,var(--yellow))}
+.card{will-change:auto}
+.faq{max-width:900px;display:grid;gap:.8rem}
+.faq details{border:1px solid rgba(242,239,230,.25);border-radius:16px;padding:1.1rem 1.3rem}
+.faq summary{font-family:Archivo,sans-serif;font-weight:900;font-size:1.25rem;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.faq p{opacity:.85;margin-top:.5rem}
+.mobile-hire{display:none}
+@media(max-width:760px){
+  h1 .outline{color:var(--paper);-webkit-text-stroke:0}
+  .mobile-hire{display:flex;position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:60;min-height:52px;align-items:center;justify-content:center;background:var(--yellow);color:var(--ink);font-weight:900;border-radius:999px;text-decoration:none;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  body{padding-bottom:5.5rem}
+  .toast{bottom:5.2rem}
+}

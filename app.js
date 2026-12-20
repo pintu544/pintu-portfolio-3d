@@ -37,6 +37,7 @@ if (false) document.getElementById("projects").innerHTML = PROJECTS.map(p => `
 
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const saveData = navigator.connection?.saveData;
 
 // Reveal on scroll
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); e.target.addEventListener("transitionend", () => { e.target.classList.remove("reveal","in"); e.target.style.transitionDelay=""; }, { once: true }); io.unobserve(e.target); } }), { threshold: 0.12 });
@@ -173,7 +174,7 @@ async function initScene() {
     renderer.render(scene, camera);
   })();
 }
-(window.requestIdleCallback ? requestIdleCallback(() => initScene(), { timeout: 1200 }) : setTimeout(initScene, 60));
+if (!saveData) (window.requestIdleCallback ? requestIdleCallback(() => initScene(), { timeout: 1200 }) : setTimeout(initScene, 60));
 export { PROJECTS, STACK };
 
 // Copy-email with toast feedback
