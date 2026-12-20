@@ -193,7 +193,7 @@ const onScrollProgress = () => {
   if (bar) bar.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
 };
 addEventListener("scroll", onScrollProgress, { passive: true }); onScrollProgress();
-const CHAPTER_FLOOD = { top: "yellow", origin: "yellow", roads: "teal", worlds: "red", craft: "teal", next: "yellow" };
+const CHAPTER_FLOOD = { top: "yellow", origin: "yellow", college: "yellow", roads: "teal", worlds: "red", craft: "teal", next: "yellow" };
 let userPickedFlood = false;
 document.querySelectorAll(".flood-switch button").forEach(b => b.addEventListener("click", () => { userPickedFlood = true; }));
 const railLinks = document.querySelectorAll(".rail a");
@@ -212,3 +212,22 @@ const chapterIO = new IntersectionObserver(entries => {
   });
 }, { rootMargin: "-42% 0px -42% 0px" });
 document.querySelectorAll(".chapter").forEach(s => chapterIO.observe(s));
+
+// Storyteller traveller: vehicle + label morph per chapter, travels with scroll
+const VEHICLE = { top:["🌅","dawn"], origin:["🚲","school"], college:["🏍️","college"], roads:["🚗","work"], worlds:["🌙","night builds"], craft:["🛠️","workshop"], next:["🌄","sunrise"] };
+const tv = document.getElementById("traveller-vehicle");
+if (tv) {
+  const emoji = tv.querySelector(".tv-emoji"), label = tv.querySelector(".tv-label");
+  const move = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, scrollY / max) : 0;
+    tv.style.left = `${2 + p * 88}%`;
+  };
+  addEventListener("scroll", move, { passive: true }); move();
+  const vio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const v = VEHICLE[e.target.dataset.chapter];
+    if (v) { emoji.textContent = v[0]; label.textContent = v[1]; }
+  }), { rootMargin: "-42% 0px -42% 0px" });
+  document.querySelectorAll(".chapter").forEach(s => vio.observe(s));
+}
