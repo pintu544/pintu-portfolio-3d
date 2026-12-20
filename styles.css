@@ -308,3 +308,46 @@ body{transition:--yellow .6s var(--ease)}
 .contact .one-line{margin-bottom:1rem}
 @media(max-width:760px){.section{min-height:auto}.card-media.art{height:190px}.mega-num{font-size:11rem}}
 @media(prefers-reduced-motion:reduce){.scene .clouds ellipse,.scene .birds path,.icon-tiles span,.rise-sun,.rise-boy,.rise-man{animation:none}}
+
+/* AI seats pass 2026-12-20: scroll-driven journey + fixes */
+.section>*:not(.mega-num,.sr-only){position:relative;z-index:1}
+.section>.mega-num{position:absolute;z-index:0}
+body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+.progress span{width:100%;transform:scaleX(var(--sp,0));transform-origin:left;transition:none}
+.traveller-vehicle{left:0;transform:translateX(calc(var(--sp,0)*(100vw - 10rem)));transition:transform .12s linear}
+.tv-emoji{scale:-1 1}
+.route a{display:flex;align-items:baseline;gap:.45rem;text-decoration:none;min-height:44px}
+.route a:hover{text-decoration:underline;text-underline-offset:6px}
+.scene .rider,.scene .car{translate:calc((var(--p,.5) - .5)*340px) 0}
+.scene .sun{translate:0 calc((1 - var(--p,.5))*30px)}
+.scene .dash{animation-direction:reverse}
+.sunrise-visual{overflow:clip}
+.rise-sun{translate:0 calc((1 - var(--p,.5))*46%)}
+.rise-boy{scale:-1 1;left:calc(6% + var(--p,0)*30%)}
+.rise-man{right:calc(6% + var(--p,0)*30%)}
+.icon-tiles span{width:clamp(60px,18vw,132px)}
+.city{transition:opacity .8s var(--ease),transform .4s var(--ease)}
+.card .links a{min-height:44px;display:inline-flex;align-items:center}
+.card-media.art{background-image:radial-gradient(90% 130% at 85% 10%,var(--accent),transparent 62%),repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 22px),linear-gradient(140deg,rgba(242,239,230,.14),rgba(242,239,230,.03))}
+.card-media.art svg .art-accent{filter:drop-shadow(0 0 8px var(--accent))}
+.js #worlds .card-media{filter:brightness(.35) saturate(.4);transition:filter .9s var(--ease),box-shadow .9s var(--ease)}
+.js #worlds .card.lit .card-media{filter:none;box-shadow:inset 0 0 0 1px var(--accent),0 0 54px -14px var(--accent)}
+.sky-dawn{background:radial-gradient(90% 70% at 85% 8%,rgba(245,197,24,.34),transparent 60%),linear-gradient(180deg,#191410,#0d171c)}
+.sky-day{background:radial-gradient(90% 70% at 12% 5%,rgba(110,195,255,.3),transparent 60%),linear-gradient(180deg,#0d171c,#1c1114)}
+.sky-dusk{background:radial-gradient(90% 75% at 88% 22%,rgba(255,122,60,.36),transparent 62%),linear-gradient(180deg,#1c1114,#0b0c12)}
+.flood.teal{background:linear-gradient(180deg,#0b0c12,var(--teal) 22% 78%,#14100a)}
+@media(max-width:760px){
+  .route{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.6rem}
+  .route::-webkit-scrollbar{display:none}
+  .route-big{font-size:1.15rem}.route-big li span{font-size:1.7rem}
+  .route .route-line{width:18px;height:2px;margin:0;align-self:center;background:repeating-linear-gradient(90deg,var(--paper) 0 5px,transparent 5px 9px)}
+  .grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(84vw,360px);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:.6rem;scrollbar-width:none}
+  .grid::-webkit-scrollbar{display:none}
+  .card{scroll-snap-align:center}
+  .traveller-vehicle{transform:translateX(calc(var(--sp,0)*(100vw - 4.5rem)))}
+  .nav nav a{min-height:44px;display:inline-flex;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .js #worlds .card-media{filter:none}
+  .scene .rider,.scene .car,.scene .sun{translate:none}
+}

@@ -1,41 +1,3 @@
-const PROJECTS = [
-  { name: "TriageDesk", tag: "Atlassian Codegeist 2026 · Submitted", accent: "#f5c518",
-    blurb: "Explainable, read-only issue triage inside Jira. Every score shows its reasons — priority, SLA risk, duplicates, owner suggestion. Deterministic, single read scope.",
-    stack: "Forge · UI Kit · TypeScript · Jira API",
-    live: "https://codegeist-triagedesk-preview.vercel.app", repo: "https://github.com/pintu544/codegeist-triagedesk" },
-  { name: "HandoverCheck", tag: "Atlassian Codegeist 2026 · Submitted", accent: "#e5412d",
-    blurb: "Checks whether a Jira issue has a backup expert before handover — so work never stalls when someone goes on leave.",
-    stack: "Forge · Teamwork Graph · TypeScript",
-    live: "https://devpost.com/software/handovercheck", repo: "https://github.com/pintu544/handovercheck" },
-  { name: "FasalPool", tag: "Adaptics · Top 100, Round 2", accent: "#3ddc84",
-    blurb: "Farmers pool their harvest to beat the mandi price. Hindi-first voice/text intake, net-after-transport maths, bilingual warnings. Selling alone ₹1,445/q vs pooled ₹1,837/q in the demo.",
-    stack: "Vanilla JS · Node · Vercel · 29 tests",
-    live: "https://fasalpool-adaptics.vercel.app", repo: "https://github.com/pintu544/fasalpool-adaptics" },
-  { name: "Jopolo", tag: "3D product site · Live Three.js", accent: "#ff7ab6",
-    blurb: "A sparkling-soda store built around a can floating in a live 3D drink — grab it, shake it into a fizz burst, flood flavours, fill a mixed fridge 12-pack.",
-    stack: "Three.js · WebGL · Vanilla JS",
-    live: "https://jopolo-soda.vercel.app", repo: "https://github.com/pintu544/jopolo-soda" },
-  { name: "SignBridge", tag: "Accessibility · IRIS", accent: "#6ec3ff",
-    blurb: "Two-way service-counter communication for Deaf visitors and staff: realtime sign captions, signing-avatar replies, transcript export.",
-    stack: "WebRTC · TypeScript · Sign-Speak API",
-    live: "https://signbridge-desk.vercel.app", repo: "https://github.com/pintu544/signbridge-desk" },
-  { name: "Context War", tag: "Klymb Vibe Code · Submitted", accent: "#ffb020",
-    blurb: "Minimal-proof eligibility agent: final policy beats draft, official correction beats record, cite at most five records. 37/37 tests.",
-    stack: "TypeScript · Agent evals · Vercel",
-    live: "https://context-war-klymb.vercel.app", repo: "https://github.com/pintu544/context-war-klymb" },
-];
-const STACK = ["React","TypeScript","Next.js","Node.js","Express","PostgreSQL","MongoDB","Python","FastAPI","Tailwind","Docker","AWS","CI/CD","Three.js","AI Agents","REST APIs","WebSockets","Git"];
-
-document.documentElement.classList.add("js");
-/* Cards + chips are static HTML (SEO/no-JS); PROJECTS/STACK kept as data. */
-if (false) document.getElementById("projects").innerHTML = PROJECTS.map(p => `
-  <article class="card reveal" style="--accent:${p.accent}">
-    <p class="tag">${p.tag}</p><h3>${p.name}</h3><p>${p.blurb}</p>
-    <p class="stack">${p.stack}</p>
-    <p class="links"><a href="${p.live}" target="_blank" rel="noopener">Live ↗</a><a href="${p.repo}" target="_blank" rel="noopener">Code ↗</a></p>
-  </article>`).join("");
-
-
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const saveData = navigator.connection?.saveData;
 
@@ -152,13 +114,15 @@ async function initScene() {
   }
   resize(); addEventListener("resize", resize);
 
-  let visible = true;
-  new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
+  let visible = true, running = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }).observe(canvas);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
   const clock = new THREE.Clock();
   if (reduced) { renderer.render(scene, camera); window.__renderStatic = () => renderer.render(scene, camera); addEventListener("resize", () => renderer.render(scene, camera)); return; }
-  (function tick() {
+  function start() { if (!running && !reduced) { running = true; requestAnimationFrame(tick); } }
+  function tick() {
+    if (!visible || document.hidden) { running = false; return; }
     requestAnimationFrame(tick);
-    if (!visible || document.hidden) return;
     const t = clock.getElapsedTime();
     if (!dragging) { group.rotation.y += vx + .0016; group.rotation.x += vy * .4; vx *= .96; vy *= .96; }
     tx += (mx - tx) * .045; ty += (my - ty) * .045;
@@ -172,10 +136,10 @@ async function initScene() {
     rings.forEach((r, i) => { r.rotation.z = t * (.12 + i * .07); });
     nodes.material.size = .05 + Math.sin(t * 2.2) * .012;
     renderer.render(scene, camera);
-  })();
+  }
+  start();
 }
 if (!saveData) (window.requestIdleCallback ? requestIdleCallback(() => initScene(), { timeout: 1200 }) : setTimeout(initScene, 60));
-export { PROJECTS, STACK };
 
 // Copy-email with toast feedback
 const toast=document.querySelector(".toast");
@@ -186,13 +150,34 @@ document.querySelector(".copy-email")?.addEventListener("click",async()=>{
 });
 if(matchMedia("(pointer:coarse)").matches){const hint=document.querySelector(".hint");if(hint)hint.textContent="drag the graph · scroll · tap a flood";}
 
-// Journey: scroll progress + chapter rail + colour shifts per chapter
-const bar = document.getElementById("progress-bar");
-const onScrollProgress = () => {
+// Journey: one rAF scroll paint — progress, traveller, scroll-driven scenes
+const sceneEls = document.querySelectorAll(".scene,.sunrise-visual");
+let paintQueued = false;
+const paintScroll = () => {
+  paintQueued = false;
   const max = document.documentElement.scrollHeight - innerHeight;
-  if (bar) bar.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
+  const sp = max > 0 ? Math.min(1, scrollY / max) : 0;
+  document.documentElement.style.setProperty("--sp", sp.toFixed(4));
+  sceneEls.forEach(s => {
+    const r = s.getBoundingClientRect();
+    const p = reduced ? .5 : Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+    s.style.setProperty("--p", p.toFixed(3));
+  });
 };
-addEventListener("scroll", onScrollProgress, { passive: true }); onScrollProgress();
+const queuePaint = () => { if (!paintQueued) { paintQueued = true; requestAnimationFrame(paintScroll); } };
+addEventListener("scroll", queuePaint, { passive: true });
+addEventListener("resize", queuePaint, { passive: true });
+paintScroll();
+// Storyteller traveller vehicle (morphs per chapter, rides --sp)
+const VEHICLE = { top:["🌅","dawn"], origin:["🚲","school"], college:["🏍️","college"], roads:["🚗","work"], worlds:["🌙","night builds"], craft:["🛠️","workshop"], next:["🌄","sunrise"] };
+const tvEmoji = document.querySelector(".tv-emoji"), tvLabel = document.querySelector(".tv-label");
+
+// Worlds light up as the headlights pass (art only; text stays readable)
+const litIO = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("lit"); litIO.unobserve(e.target); }
+}), { rootMargin: "-18% 0px -18% 0px" });
+document.querySelectorAll("#worlds .card").forEach(c => reduced ? c.classList.add("lit") : litIO.observe(c));
+
 const CHAPTER_FLOOD = { top: "yellow", origin: "yellow", college: "yellow", roads: "teal", worlds: "red", craft: "teal", next: "yellow" };
 let userPickedFlood = false;
 document.querySelectorAll(".flood-switch button").forEach(b => b.addEventListener("click", () => { userPickedFlood = true; }));
@@ -201,33 +186,16 @@ const chapterIO = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if (!e.isIntersecting) return;
     const ch = e.target.dataset.chapter;
-    railLinks.forEach(a => a.classList.toggle("active", a.dataset.chapter === ch));
+    railLinks.forEach(a => { const on = a.dataset.chapter === ch; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+    const v = VEHICLE[ch]; if (v && tvEmoji) { tvEmoji.textContent = v[0]; tvLabel.textContent = v[1]; }
     if (!userPickedFlood && CHAPTER_FLOOD[ch]) {
       document.body.dataset.flood = CHAPTER_FLOOD[ch];
       floodColor = FLOODS[CHAPTER_FLOOD[ch]];
       if (coreRef) coreRef.material.color.setHex(floodColor);
       if (ringRef) ringRef.material.color.setHex(floodColor);
       document.querySelectorAll(".flood-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.flood === CHAPTER_FLOOD[ch])));
+      if (window.__renderStatic) window.__renderStatic();
     }
   });
 }, { rootMargin: "-42% 0px -42% 0px" });
 document.querySelectorAll(".chapter").forEach(s => chapterIO.observe(s));
-
-// Storyteller traveller: vehicle + label morph per chapter, travels with scroll
-const VEHICLE = { top:["🌅","dawn"], origin:["🚲","school"], college:["🏍️","college"], roads:["🚗","work"], worlds:["🌙","night builds"], craft:["🛠️","workshop"], next:["🌄","sunrise"] };
-const tv = document.getElementById("traveller-vehicle");
-if (tv) {
-  const emoji = tv.querySelector(".tv-emoji"), label = tv.querySelector(".tv-label");
-  const move = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(1, scrollY / max) : 0;
-    tv.style.left = `${2 + p * 88}%`;
-  };
-  addEventListener("scroll", move, { passive: true }); move();
-  const vio = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const v = VEHICLE[e.target.dataset.chapter];
-    if (v) { emoji.textContent = v[0]; label.textContent = v[1]; }
-  }), { rootMargin: "-42% 0px -42% 0px" });
-  document.querySelectorAll(".chapter").forEach(s => vio.observe(s));
-}
