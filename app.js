@@ -185,3 +185,30 @@ document.querySelector(".copy-email")?.addEventListener("click",async()=>{
   toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2600);
 });
 if(matchMedia("(pointer:coarse)").matches){const hint=document.querySelector(".hint");if(hint)hint.textContent="drag the graph · scroll · tap a flood";}
+
+// Journey: scroll progress + chapter rail + colour shifts per chapter
+const bar = document.getElementById("progress-bar");
+const onScrollProgress = () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  if (bar) bar.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
+};
+addEventListener("scroll", onScrollProgress, { passive: true }); onScrollProgress();
+const CHAPTER_FLOOD = { top: "yellow", origin: "yellow", roads: "teal", worlds: "red", craft: "teal", next: "yellow" };
+let userPickedFlood = false;
+document.querySelectorAll(".flood-switch button").forEach(b => b.addEventListener("click", () => { userPickedFlood = true; }));
+const railLinks = document.querySelectorAll(".rail a");
+const chapterIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const ch = e.target.dataset.chapter;
+    railLinks.forEach(a => a.classList.toggle("active", a.dataset.chapter === ch));
+    if (!userPickedFlood && CHAPTER_FLOOD[ch]) {
+      document.body.dataset.flood = CHAPTER_FLOOD[ch];
+      floodColor = FLOODS[CHAPTER_FLOOD[ch]];
+      if (coreRef) coreRef.material.color.setHex(floodColor);
+      if (ringRef) ringRef.material.color.setHex(floodColor);
+      document.querySelectorAll(".flood-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.flood === CHAPTER_FLOOD[ch])));
+    }
+  });
+}, { rootMargin: "-42% 0px -42% 0px" });
+document.querySelectorAll(".chapter").forEach(s => chapterIO.observe(s));

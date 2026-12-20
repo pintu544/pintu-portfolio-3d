@@ -139,3 +139,69 @@ html:not(.js) .reveal{opacity:1;transform:none}
   body{padding-bottom:5.5rem}
   .toast{bottom:5.2rem}
 }
+
+/* Journey pass: storytelling, not recruiter */
+.progress{position:fixed;inset:0 auto auto 0;height:4px;width:100%;z-index:70;background:transparent}
+.progress span{display:block;height:100%;width:0;background:var(--yellow);transition:width .12s linear}
+.rail{position:fixed;left:1.1rem;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;gap:1.05rem}
+.rail a{display:flex;align-items:center;gap:.55rem;text-decoration:none;font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.45;transition:opacity .3s}
+.rail a i{width:9px;height:9px;border-radius:50%;border:2px solid var(--paper);flex:none;transition:background .3s,transform .3s var(--ease)}
+.rail a span{opacity:0;transform:translateX(-4px);transition:opacity .3s,transform .3s var(--ease)}
+.rail a:hover,.rail a.active{opacity:1}
+.rail a:hover span,.rail a.active span{opacity:1;transform:none}
+.rail a.active i{background:var(--yellow);border-color:var(--yellow);transform:scale(1.35)}
+@media(max-width:1100px){.rail{display:none}}
+.route{display:flex;align-items:center;gap:.9rem;list-style:none;padding:0;margin-top:2.4rem;flex-wrap:wrap;font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.01em;font-size:clamp(1rem,2.6vw,1.5rem)}
+.route li{display:flex;align-items:baseline;gap:.45rem}
+.route li span{font-family:"JetBrains Mono",monospace;font-size:.68rem;color:var(--yellow);letter-spacing:.1em}
+.route .route-line{width:clamp(22px,5vw,64px);height:2px;background:repeating-linear-gradient(90deg,var(--paper) 0 7px,transparent 7px 13px);opacity:.55;align-self:center}
+.scroll-cue{position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.45rem;text-decoration:none;font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;opacity:.8}
+.scroll-cue span{width:22px;height:36px;border:2px solid var(--paper);border-radius:12px;position:relative}
+.scroll-cue span::after{content:"";position:absolute;left:50%;top:6px;width:5px;height:8px;margin-left:-2.5px;border-radius:3px;background:var(--yellow);animation:cue 1.8s var(--ease) infinite}
+@keyframes cue{55%{transform:translateY(12px);opacity:0}56%{transform:none;opacity:0}100%{opacity:1}}
+.story-lede{font-size:clamp(1.15rem,2.5vw,1.55rem);max-width:46ch;line-height:1.55;margin-bottom:2.6rem}
+.story-lede strong{color:var(--yellow)}
+.origin-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center}
+.origin-grid .story-lede{margin-bottom:0}
+.origin-card{position:relative;min-height:340px;border:1px solid rgba(242,239,230,.25);border-radius:28px;overflow:hidden;background:radial-gradient(85% 120% at 85% 0%,rgba(245,197,24,.5),transparent 60%),linear-gradient(150deg,rgba(31,111,106,.55),rgba(14,14,12,.2) 65%)}
+.origin-year{position:absolute;left:1.6rem;bottom:3.4rem;font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(4.5rem,9vw,7.5rem);letter-spacing:-.05em;line-height:.9}
+.origin-place{position:absolute;left:1.7rem;bottom:1.5rem;font-family:"JetBrains Mono",monospace;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase}
+.origin-orbit{position:absolute;right:-70px;top:-80px;width:260px;height:260px;border:2px solid rgba(242,239,230,.5);border-radius:50%;box-shadow:0 0 0 34px rgba(242,239,230,.06),0 0 0 78px rgba(242,239,230,.04);animation:spin-slow 26s linear infinite}
+.origin-orbit.o2{right:36px;top:44px;width:14px;height:14px;background:var(--yellow);border:none;box-shadow:0 0 24px rgba(245,197,24,.8)}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+.journey-line{position:relative}
+.journey-line::before{content:"";position:absolute;left:189px;top:8px;bottom:8px;width:2px;background:repeating-linear-gradient(180deg,var(--yellow) 0 8px,transparent 8px 16px);opacity:.5}
+.stop{position:relative}
+.stop::before{content:"";position:absolute;left:183px;top:2.15rem;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--yellow);z-index:1}
+.stop-tag{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);margin-bottom:.35rem}
+.stop div p:last-child{opacity:.85;max-width:62ch}
+.journey-chips{margin-top:3rem}
+.journey-chips .chip{border-color:var(--paper);color:var(--paper);font-size:clamp(.95rem,2.2vw,1.35rem)}
+.journey-chips .chip:hover{background:var(--paper);color:var(--teal)}
+.end-mark{margin-top:4rem;font-family:"JetBrains Mono",monospace;letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;opacity:.6;text-align:center}
+.chapter{position:relative}
+@media(max-width:860px){.origin-grid{grid-template-columns:1fr}.origin-card{min-height:260px}}
+@media(max-width:760px){
+  .journey-line::before{left:6px}.stop{padding-left:1.8rem}.stop::before{left:0;top:2rem}
+  .scroll-cue{display:none}.route{gap:.55rem}.hero{padding-bottom:4.5rem}
+  body{padding-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.origin-orbit,.scroll-cue span::after{animation:none}}
+
+/* Journey pixel pass 2 (Kiro review) */
+@property --yellow{syntax:"<color>";inherits:true;initial-value:#f5c518}
+body{transition:--yellow .6s var(--ease)}
+.contact .giant{font-size:clamp(2.6rem,11vw,11rem)}
+@media(min-width:1100px){.section,.hero{padding-left:max(clamp(1rem,5vw,4rem),7.5rem)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(14,14,12,.82) 0 38%,transparent 72%)}
+.rail a{opacity:.62}
+.origin-card{background:radial-gradient(85% 120% at 85% 0%,color-mix(in srgb,var(--yellow) 50%,transparent),transparent 60%),linear-gradient(150deg,rgba(31,111,106,.55),rgba(14,14,12,.2) 65%)}
+.origin-orbit.o2{box-shadow:0 0 24px color-mix(in srgb,var(--yellow) 80%,transparent)}
+@media(min-width:1100px){.card:first-child{grid-column:auto}.card:first-child .card-media{height:132px}}
+@media(max-width:760px){
+  .hire{display:none}
+  .nav nav{mask-image:linear-gradient(90deg,#000 82%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  .hero::after{background:linear-gradient(180deg,transparent 30%,rgba(14,14,12,.85) 78%)}
+  .route{flex-direction:column;align-items:flex-start;gap:.35rem}
+  .route .route-line{width:2px;height:16px;margin-left:.95rem;background:repeating-linear-gradient(180deg,var(--paper) 0 4px,transparent 4px 8px)}
+}
