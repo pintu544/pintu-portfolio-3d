@@ -5,3 +5,4 @@ test("identity + contact present",()=>{for(const s of ["PINTU","KUMAR","pksharma
 test("no phone published",()=>assert.ok(!/\+91[\s\d]{8,}/.test(html+js)));
 test("projects have live+repo",()=>{assert.equal((js.match(/live: "https:/g)||[]).length,6);assert.equal((js.match(/repo: "https:\/\/github/g)||[]).length,6)});
 test("a11y hooks",()=>{for(const s of ["Skip to work","prefers-reduced-motion","aria-hidden"])assert.ok((html+readFileSync(new URL("../styles.css",import.meta.url),"utf8")).includes(s),s)});
+test("share metadata + static cards",()=>{for(const s of ["og:image","canonical","twitter:card","application/ld+json","TriageDesk","Context War"])assert.ok(html.includes(s),s);assert.equal((html.match(/class="card reveal"/g)||[]).length,6)});

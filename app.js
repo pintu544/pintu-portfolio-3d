@@ -26,30 +26,35 @@ const PROJECTS = [
 ];
 const STACK = ["React","TypeScript","Next.js","Node.js","Express","PostgreSQL","MongoDB","Python","FastAPI","Tailwind","Docker","AWS","CI/CD","Three.js","AI Agents","REST APIs","WebSockets","Git"];
 
-const grid = document.getElementById("projects");
-grid.innerHTML = PROJECTS.map(p => `
+document.documentElement.classList.add("js");
+/* Cards + chips are static HTML (SEO/no-JS); PROJECTS/STACK kept as data. */
+if (false) document.getElementById("projects").innerHTML = PROJECTS.map(p => `
   <article class="card reveal" style="--accent:${p.accent}">
     <p class="tag">${p.tag}</p><h3>${p.name}</h3><p>${p.blurb}</p>
     <p class="stack">${p.stack}</p>
     <p class="links"><a href="${p.live}" target="_blank" rel="noopener">Live ↗</a><a href="${p.repo}" target="_blank" rel="noopener">Code ↗</a></p>
   </article>`).join("");
-document.getElementById("chips").innerHTML = STACK.map(s => `<span class="chip">${s}</span>`).join("");
+
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Reveal on scroll
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); e.target.addEventListener("transitionend", () => { e.target.classList.remove("reveal","in"); e.target.style.transitionDelay=""; }, { once: true }); io.unobserve(e.target); } }), { threshold: 0.12 });
 document.querySelectorAll(".reveal, .timeline article, .steps li").forEach(el => { el.classList.add("reveal"); io.observe(el); });
 
 // 3D tilt on cards
 if (!reduced && matchMedia("(pointer:fine)").matches) {
   document.querySelectorAll(".card").forEach(card => {
+    let raf = 0;
+    card.addEventListener("pointerenter", () => card.style.transition = "transform .08s,border-color .45s");
     card.addEventListener("pointermove", e => {
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      card.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+      card.style.setProperty("--mx", `${(x + .5) * 100}%`); card.style.setProperty("--my", `${(y + .5) * 100}%`);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => card.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`);
     });
-    card.addEventListener("pointerleave", () => card.style.transform = "");
+    card.addEventListener("pointerleave", () => { card.style.transition = ""; card.style.transform = ""; });
   });
 }
 
@@ -57,12 +62,16 @@ if (!reduced && matchMedia("(pointer:fine)").matches) {
 const FLOODS={yellow:0xf5c518,teal:0x2dd4bf,red:0xff5a3c};
 let floodColor=FLOODS.yellow, coreRef=null, ringRef=null;
 document.querySelectorAll(".flood-switch button").forEach(btn=>{
-  btn.addEventListener("click",()=>{
+  btn.addEventListener("click",(e)=>{
+    const apply=()=>{
     document.body.dataset.flood=btn.dataset.flood;
     floodColor=FLOODS[btn.dataset.flood];
     document.querySelectorAll(".flood-switch button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
     if(coreRef)coreRef.material.color.setHex(floodColor);
     if(ringRef)ringRef.material.color.setHex(floodColor);
+    if(window.__renderStatic)window.__renderStatic();
+    };
+    if(!reduced && document.startViewTransition){const r=btn.getBoundingClientRect();document.documentElement.style.setProperty("--fx",`${r.left+r.width/2}px`);document.documentElement.style.setProperty("--fy",`${r.top+r.height/2}px`);document.startViewTransition(apply);}else apply();
   });
 });
 
@@ -107,8 +116,8 @@ async function initScene() {
   group.add(nodes);
 
   const edgePts = [];
-  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++)
-    if (base[i].distanceTo(base[j]) < 1.05 && Math.random() < .5) edgePts.push(base[i], base[j]);
+  for (let i = 0; i < N; i++) for (let k = 1; k <= 56; k++) { const j = (i + k) % N;
+    if (base[i].distanceTo(base[j]) < 1.05 && Math.random() < .5) edgePts.push(base[i], base[j]); }
   const edgeGeo = new THREE.BufferGeometry().setFromPoints(edgePts);
   group.add(new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x1f6f6a, transparent: true, opacity: .45 })));
 
@@ -145,6 +154,7 @@ async function initScene() {
   let visible = true;
   new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
   const clock = new THREE.Clock();
+  if (reduced) { renderer.render(scene, camera); window.__renderStatic = () => renderer.render(scene, camera); addEventListener("resize", () => renderer.render(scene, camera)); return; }
   (function tick() {
     requestAnimationFrame(tick);
     if (!visible || document.hidden) return;
@@ -162,7 +172,15 @@ async function initScene() {
     nodes.material.size = .05 + Math.sin(t * 2.2) * .012;
     renderer.render(scene, camera);
   })();
-  if (reduced) { /* one static frame is enough; loop above still honours visibility */ }
 }
-initScene();
+(window.requestIdleCallback ? requestIdleCallback(() => initScene(), { timeout: 1200 }) : setTimeout(initScene, 60));
 export { PROJECTS, STACK };
+
+// Copy-email with toast feedback
+const toast=document.querySelector(".toast");
+document.querySelector(".copy-email")?.addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText("pksharmagh4@gmail.com");toast.textContent="Email copied ✓";}
+  catch{toast.textContent="pksharmagh4@gmail.com";}
+  toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2600);
+});
+if(matchMedia("(pointer:coarse)").matches){const hint=document.querySelector(".hint");if(hint)hint.textContent="drag the graph · scroll · tap a flood";}
